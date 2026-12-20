@@ -77,12 +77,12 @@
     "buttonHover": "grow",
     "logoFloat": true,
     "logoGlow": true,
-    "cursorTrail": true,
-    "cursorTrailColor": "theme",
+    "cursorTrail": false,
+    "cursorTrailColor": "#ff2bc2",
     "cloudSpeed": 1,
     "sparkleAmount": 1,
     "marqueeSpeed": 1,
-    "cursorTrailShape": "sparkle",
+    "cursorTrailShape": "bubble",
     "customCursor": false,
     "cursorStyle": "ring",
     "cursorSize": 34,
@@ -335,14 +335,16 @@
           "visible": true,
           "title": "",
           "subtitle": "",
-          "style": "box",
+          "style": "plain",
           "filter": "all",
           "limit": 0,
           "columns": 3,
           "showSearch": true,
           "moreText": "",
           "moreLink": "",
-          "align": "left"
+          "align": "right",
+          "width": "normal",
+          "panel": true
         }
       ]
     },
@@ -488,40 +490,6 @@
           "showDesc": true
         }
       ]
-    },
-    {
-      "id": "short-editor",
-      "title": "SHORT EDITOR (IM TRYING THIS)",
-      "inNav": true,
-      "icon": "star",
-      "sections": [
-        {
-          "id": "s-59soazexn",
-          "type": "editor",
-          "visible": true,
-          "align": "center",
-          "width": "full",
-          "spacing": "small",
-          "title": "EDIT UR VIDS HERE <3",
-          "subtitle": "",
-          "panel": false,
-          "scale": 100
-        },
-        {
-          "id": "s-v1rkg3lif",
-          "type": "tools",
-          "visible": true,
-          "align": "right",
-          "title": "CREATIVE {TOOLS}",
-          "subtitle": "Free tools — everything runs in your browser",
-          "style": "icons",
-          "showDesc": true,
-          "width": "full",
-          "spacing": "none",
-          "panel": true,
-          "scale": 100
-        }
-      ]
     }
   ],
   "kits": [
@@ -629,10 +597,10 @@
       "visible": true
     },
     {
-      "id": "g2",
+      "id": "g-4sgozzhql",
       "category": "cover-arts",
       "type": "image",
-      "src": "uploads/vivid-decadence-mwl5g17t.webp",
+      "src": "uploads/gu5la-art1-mxvsqmz7.webp",
       "thumb": "",
       "title": "",
       "description": "",
@@ -640,12 +608,23 @@
       "visible": true
     },
     {
-      "id": "g-egwct1b1v",
+      "id": "g-btdt9oxwh",
       "category": "cover-arts",
       "type": "image",
-      "src": "uploads/tsuki3-mwl5jb1o.png",
+      "src": "uploads/scwibble-mxvsr0iq.webp",
       "thumb": "",
-      "title": "tsuki3",
+      "title": "",
+      "description": "",
+      "link": "",
+      "visible": true
+    },
+    {
+      "id": "g2",
+      "category": "cover-arts",
+      "type": "image",
+      "src": "uploads/vivid-decadence-mwl5g17t.webp",
+      "thumb": "",
+      "title": "",
       "description": "",
       "link": "",
       "visible": true
@@ -695,34 +674,12 @@
       "visible": true
     },
     {
-      "id": "g-68zta0b1d",
-      "category": "cover-arts",
-      "type": "image",
-      "src": "uploads/t2-mwl5jb18.png",
-      "thumb": "",
-      "title": "t2",
-      "description": "",
-      "link": "",
-      "visible": true
-    },
-    {
       "id": "g-yn1vrqb16",
       "category": "cover-arts",
       "type": "image",
       "src": "uploads/staks-logo-mwl5jb0z.png",
       "thumb": "",
       "title": "staks logo",
-      "description": "",
-      "link": "",
-      "visible": true
-    },
-    {
-      "id": "g-7yr1fqb0u",
-      "category": "cover-arts",
-      "type": "image",
-      "src": "uploads/sssss-mwl5jb0p.png",
-      "thumb": "",
-      "title": "sssss",
       "description": "",
       "link": "",
       "visible": true
@@ -739,28 +696,6 @@
       "visible": true
     },
     {
-      "id": "g-xkr0phb05",
-      "category": "cover-arts",
-      "type": "image",
-      "src": "uploads/prayfirst-mwl5jazx.png",
-      "thumb": "",
-      "title": "prayfirst",
-      "description": "",
-      "link": "",
-      "visible": true
-    },
-    {
-      "id": "g-0p0m5hazt",
-      "category": "cover-arts",
-      "type": "image",
-      "src": "uploads/freezi-5-mwl5jazn.png",
-      "thumb": "",
-      "title": "freezi 5",
-      "description": "",
-      "link": "",
-      "visible": true
-    },
-    {
       "id": "g-p6aw1eazi",
       "category": "cover-arts",
       "type": "image",
@@ -772,34 +707,12 @@
       "visible": true
     },
     {
-      "id": "g-907wffaz8",
-      "category": "cover-arts",
-      "type": "image",
-      "src": "uploads/clee-mwl5jaz3.png",
-      "thumb": "",
-      "title": "clee",
-      "description": "",
-      "link": "",
-      "visible": true
-    },
-    {
       "id": "g-8v0shfayy",
       "category": "cover-arts",
       "type": "image",
       "src": "uploads/change1-mwl5jayp.png",
       "thumb": "",
       "title": "change1",
-      "description": "",
-      "link": "",
-      "visible": true
-    },
-    {
-      "id": "g-c2cx5aayi",
-      "category": "cover-arts",
-      "type": "image",
-      "src": "uploads/8way-mwl5jayc.png",
-      "thumb": "",
-      "title": "8way",
       "description": "",
       "link": "",
       "visible": true
@@ -909,6 +822,9 @@
       },
       "rename": {
         "id": "rename"
+      },
+      "rar2zip": {
+        "id": "rar2zip"
       }
     },
     "order": [
@@ -919,7 +835,8 @@
       "fx",
       "bgremove",
       "convert",
-      "rename"
+      "rename",
+      "rar2zip"
     ],
     "textures": [],
     "builtinTextures": true,
