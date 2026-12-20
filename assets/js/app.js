@@ -460,6 +460,12 @@
 
   var R = {};
   /* hero "stage": giant title with your kit covers fanned out in front of it */
+  // a hero "small line" that mentions your @ or Insta but has no link opens your Instagram
+  function instaFor(text) {
+    if (!text || !/@|insta/i.test(text)) return '';
+    var so = (cfg.socials || []).filter(function (x) { return x.platform === 'instagram' && x.url; })[0];
+    return so ? so.url : '';
+  }
   function heroStage(s) {
     var a = cfg.animations, logo = asset(s.logo), n = clamp(num(s.deckCount, 5), 1, 7), items = [];
     if (s.deckSource !== 'gallery') (cfg.kits || []).forEach(function (k) { if (k && k.visible !== false && k.image && items.length < n) items.push({ img: asset(k.image), title: k.title || '', link: k.link ? normLink(k.link) : '#/kits', price: k.price || '' }); });
@@ -477,7 +483,8 @@
         (it.title ? '<span class="st-cap">' + esc(it.title) + (it.price ? ' <b>' + esc(it.price) + '</b>' : '') + '</span>' : '') + '</' + tag + '>';
     }).join('');
     var sticker = s.showSticker !== false && logo ? '<div class="st-sticker' + (a.logoFloat !== false ? ' spin' : '') + '"><img src="' + esc(logo) + '" alt="' + esc(cfg.brand.name) + ' logo"></div>' : '';
-    var small = s.smallText ? (normLink(s.smallLink) ? '<a class="hero-small" ' + linkAttrs(s.smallLink) + '>' + esc(s.smallText) + '</a>' : '<span class="hero-small">' + esc(s.smallText) + '</span>') : '';
+    var smallLink = s.smallLink && !/^#\/?$/.test(s.smallLink) ? s.smallLink : instaFor(s.smallText) || s.smallLink;
+    var small = s.smallText ? (normLink(smallLink) ? '<a class="hero-small" ' + linkAttrs(smallLink) + '>' + esc(s.smallText) + '</a>' : '<span class="hero-small">' + esc(s.smallText) + '</span>') : '';
     return '<div class="hero hero-stage' + (s.fullHeight ? ' fullh' : '') + '" data-stage>' +
       (s.status ? '<div class="st-eyebrow reveal"><i></i>' + esc(s.status) + '</div>' : '') +
       (s.title ? '<h1 class="st-word reveal">' + headline(s.title) + '<span class="st-spark" aria-hidden="true">✦</span></h1>' : '') +
@@ -517,7 +524,8 @@
     var search = s.showSearch ? '<form class="hero-search reveal" data-hero-search role="search">' + icon('search') +
       '<input type="search" placeholder="' + esc(s.searchPlaceholder || 'Search…') + '" aria-label="Search"><button class="btn btn-sm" type="submit">Search</button></form>' +
       (chips.length ? '<div class="chips reveal"><span>Try:</span>' + chips.map(function (c) { return '<button type="button" data-chip="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>' : '') : '';
-    var small = s.smallText ? (normLink(s.smallLink) ? '<a class="hero-small reveal" ' + linkAttrs(s.smallLink) + '>' + esc(s.smallText) + '</a>' : '<span class="hero-small reveal">' + esc(s.smallText) + '</span>') : '';
+    var smallLink = s.smallLink && !/^#\/?$/.test(s.smallLink) ? s.smallLink : instaFor(s.smallText) || s.smallLink;
+    var small = s.smallText ? (normLink(smallLink) ? '<a class="hero-small reveal" ' + linkAttrs(smallLink) + '>' + esc(s.smallText) + '</a>' : '<span class="hero-small reveal">' + esc(s.smallText) + '</span>') : '';
     var artK = clamp(num(s.artSize, 50), 20, 80);
     var heroCols = layout === 'split-reverse' ? artK + '% minmax(0, 1fr)' : 'minmax(0, 1fr) ' + artK + '%';
     return '<div class="hero layout-' + esc(layout) + (s.fullHeight ? ' fullh' : '') + (hasArt ? '' : ' no-art') + '"' + (hasArt && layout !== 'centered' ? ' style="--hero-cols:' + heroCols + '"' : '') + '>' +

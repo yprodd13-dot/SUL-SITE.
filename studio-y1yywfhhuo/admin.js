@@ -1198,6 +1198,7 @@
       row(fText(h, 'ctaText', 'Right-side button text (empty = none)'), fLink(h, 'ctaLink', 'Button goes to', { help: ' ' })),
       fImage(h, 'ctaImage', 'Use your own picture for that button (optional)'),
       fRange(h, 'ctaImageHeight', 'Picture button height', { min: 16, max: 100, def: 40, suffix: 'px' })));
+    add(E, handleSwap());
     var socials = listEditor(S.cfg.socials, {
       key: 'soc',
       title: function (s) { return (s.platform || 'link').toUpperCase(); },
@@ -1905,6 +1906,76 @@
       fRange(t, 'goButtonImageHeight', 'Height', { min: 16, max: 100, def: 36, suffix: 'px' })));
     add(E, group('Icons', null, el('div', { class: 'row' }, ICON_SLOTS.map(function (sl) { return fImage(ic, sl[0], sl[1]); }))));
   };
+
+  /* ---- change my @ everywhere: finds the old Instagram name in every text + link and swaps it in one go ---- */
+  function cleanHandle(v) {
+    v = String(v || '').trim();
+    var m = v.match(/instagram\.com\/([A-Za-z0-9._]+)/i); if (m) v = m[1];
+    return v.replace(/^@+/, '').replace(/\/+$/, '').trim();
+  }
+  function instaUrl(h) { return 'https://www.instagram.com/' + h + '/'; }
+  function currentInsta() { var so = (S.cfg.socials || []).filter(function (x) { return x.platform === 'instagram' && x.url; })[0]; return so ? cleanHandle(so.url) : ''; }
+  function eachText(fn) {
+    var SKIP = { admin: 1, id: 1, editor: 1, adminEntry: 1, version: 1 };
+    function nice(o, k) { return o && (o.title || o.name || o.text || o.label || o.platform || o.type) || k; }
+    (function walk(o, trail) {
+      if (Array.isArray(o)) o.forEach(function (v, i) { if (v && typeof v === 'object') walk(v, trail.concat(String(nice(v, i + 1)).slice(0, 28))); else if (typeof v === 'string') fn(o, i, v, trail); });
+      else if (o && typeof o === 'object') Object.keys(o).forEach(function (k) {
+        if (SKIP[k]) return; var v = o[k];
+        if (typeof v === 'string') { if (!/^(uploads|assets)\//.test(v)) fn(o, k, v, trail.concat(k)); }
+        else if (v && typeof v === 'object') walk(v, trail.concat(Array.isArray(v) ? k : (k === 'pages' ? k : k)));
+      });
+    })(S.cfg, []);
+  }
+  function findHandle(oldH, newH) {
+    var out = [], esc = oldH.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var re = new RegExp('(^|[^A-Za-z0-9_.@/])(@?)(' + esc + ')(?![A-Za-z0-9_])', 'gi');
+    var urlRe = /(https?:\/\/)?(www\.)?instagram\.com\/([A-Za-z0-9._]+)\/?/gi;
+    eachText(function (obj, key, val, trail) {
+      var isUrl = false, next = val.replace(urlRe, function (m0, a, b, h) { if (h.toLowerCase() === newH.toLowerCase() || h.toLowerCase() === 'p' || h.toLowerCase() === 'reel') return m0; isUrl = true; return instaUrl(newH); });
+      var at = false, bare = false;
+      next = next.replace(re, function (m0, pre, sign, name) { if (sign) at = true; else bare = true; var nn = name === name.toUpperCase() && /[A-Z]/.test(name) ? newH.toUpperCase() : newH; return pre + sign + nn; });
+      if (next !== val) out.push({ obj: obj, key: key, from: val, to: next, where: trail.join(' › '), pick: isUrl || at });
+    });
+    return out;
+  }
+  function handleSwap() {
+    var st = { oldH: '', newH: currentInsta() };
+    var mentions = {}; eachText(function (o, k, v) { (v.match(/@[A-Za-z0-9._]{3,}/g) || []).forEach(function (m) { mentions[m.slice(1).replace(/\.$/, '')] = 1; }); });
+    var dl = el('datalist', { id: 'dl-handles' }); Object.keys(mentions).forEach(function (m) { dl.appendChild(el('option', { value: '@' + m })); });
+    var oldIn = el('input', { type: 'text', placeholder: '@your_old_name', spellcheck: 'false', list: 'dl-handles' });
+    var newIn = el('input', { type: 'text', placeholder: '@your_new_name', spellcheck: 'false' }); newIn.value = st.newH ? '@' + st.newH : '';
+    var list = el('div', { class: 'hs-list' }), found = [];
+    function scan() {
+      var o = cleanHandle(oldIn.value), n = cleanHandle(newIn.value); list.innerHTML = ''; found = [];
+      if (!n) { add(list, el('div', { class: 'note', text: 'Type your new Instagram name first.' })); return; }
+      found = findHandle(o || '\u0000no-old\u0000', n);
+      if (!found.length) { add(list, el('div', { class: 'note', html: o ? 'Nothing on the site says <b>' + escHtml(o) + '</b> or links to another Instagram.' : 'Every Instagram link already goes to <b>@' + escHtml(n) + '</b>. Type the old name to also find it in texts.' })); return; }
+      add(list, el('div', { class: 'note', html: 'Found <b>' + found.length + '</b> place' + (found.length > 1 ? 's' : '') + '. Ticked ones get changed. Places where the name is written <b>without @</b> (like “PLAYER 1: SUL0557”) start unticked, in case that’s your producer name, not your Insta — tick them if you want those changed too.' }));
+      found.forEach(function (f) {
+        var cb = el('input', { type: 'checkbox' }); cb.checked = f.pick; cb.addEventListener('change', function () { f.pick = cb.checked; });
+        add(list, el('label', { class: 'hs-row' }, cb, el('span', null, el('small', { text: f.where }), el('span', { class: 'hs-from', text: f.from.length > 90 ? f.from.slice(0, 90) + '…' : f.from }), el('span', { class: 'hs-to', text: '→ ' + (f.to.length > 90 ? f.to.slice(0, 90) + '…' : f.to) }))));
+      });
+    }
+    oldIn.addEventListener('input', scan); newIn.addEventListener('input', scan);
+    function apply() {
+      var n = cleanHandle(newIn.value); if (!n) { toast('Type your new Instagram name first', 'bad'); return; }
+      var cnt = 0; found.forEach(function (f) { if (f.pick && f.obj[f.key] === f.from) { f.obj[f.key] = f.to; cnt++; } });
+      // make sure there is an Instagram icon pointing at the new account
+      var so = (S.cfg.socials || []).filter(function (x) { return x.platform === 'instagram'; })[0];
+      if (!so) { S.cfg.socials.unshift({ id: uid('so'), platform: 'instagram', url: instaUrl(n) }); cnt++; }
+      else if (cleanHandle(so.url) !== n) { so.url = instaUrl(n); cnt++; }
+      // any hero line that shows the @ but goes nowhere now opens Instagram
+      (S.cfg.pages || []).forEach(function (pg) { (pg.sections || []).forEach(function (sec) { if (sec.type === 'hero' && sec.smallText && (!sec.smallLink || /^#\/?$/.test(sec.smallLink)) && new RegExp('@?' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '|insta', 'i').test(sec.smallText)) { sec.smallLink = instaUrl(n); cnt++; } }); });
+      changed(); renderTab();
+      toast(cnt ? 'Changed ' + cnt + ' place' + (cnt > 1 ? 's' : '') + ' to @' + n + ' ✦ Press Publish to put it live' : 'Nothing needed changing', cnt ? 'ok' : '', 6000);
+    }
+    var box = group('Change my @ everywhere', 'new Instagram name? swap it in every text, button and link at once',
+      dl, row(field('Old name (what the site says now)', null, oldIn), field('New Instagram name', null, newIn)),
+      list, el('div', { class: 'add-row' }, el('button', { class: 'ab primary', type: 'button', text: '✓ Change all ticked', onclick: apply }), el('button', { class: 'ab', type: 'button', text: 'Tick all', onclick: function () { var all = found.some(function (f) { return !f.pick; }); found.forEach(function (f) { f.pick = all; }); list.querySelectorAll('.hs-row input').forEach(function (cb) { cb.checked = all; }); this.textContent = all ? 'Untick all' : 'Tick all'; } })));
+    setTimeout(scan, 0);
+    return box;
+  }
 
   function renderTab() {
     var E = $('#editor'); var top = E.scrollTop; E.innerHTML = '';
