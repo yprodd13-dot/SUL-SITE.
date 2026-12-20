@@ -319,8 +319,10 @@
     if (mode === 'theme') { var arr = [theme.primary, theme.secondary, theme.accent, theme.highlight].filter(Boolean); return arr[Math.floor(Math.random() * arr.length)] || '#ff2bc2'; }
     return /^#[0-9a-f]{3,8}$/i.test(mode) ? mode : '#ff2bc2';
   }
-  function spawn(x, y, vx, vy, size, life, col) {
-    parts.push({ x: x, y: y, vx: vx, vy: vy, s: size, life: life, max: life, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 6, c: col || trailColor() });
+  var SHAPES = ['sparkle', 'star', 'heart', 'bubble', 'pixel'];
+  function pickShape() { var sh = cfgAnim.cursorTrailShape || 'sparkle'; return sh === 'mix' ? SHAPES[Math.floor(Math.random() * SHAPES.length)] : sh; }
+  function spawn(x, y, vx, vy, size, life, col, shape) {
+    parts.push({ x: x, y: y, vx: vx, vy: vy, s: size, life: life, max: life, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 6, c: col || trailColor(), sh: shape || pickShape(), g: shape === 'bubble' || (!shape && (cfgAnim.cursorTrailShape || 'sparkle') === 'bubble') ? -60 : 160 });
     if (parts.length > 260) parts.splice(0, parts.length - 260);
     if (!rafFx) { lastFx = 0; rafFx = requestAnimationFrame(loopFx); }
   }
@@ -330,16 +332,25 @@
     g.fillRect(cx, cy, p, p);
     if (s > 4) { g.fillRect(cx - p, cy, p, p); g.fillRect(cx + p, cy, p, p); g.fillRect(cx, cy - p, p, p); g.fillRect(cx, cy + p, p, p); }
   }
+  function drawShape(g, sh, x, y, s, rot) {
+    if (sh === 'sparkle' || !sh) return star4(g, x, y, s);
+    if (sh === 'pixel') { var q = Math.max(2, Math.round(s * 0.7)); g.fillRect(Math.round(x - q / 2), Math.round(y - q / 2), q, q); return; }
+    g.save(); g.translate(x, y); g.rotate(rot);
+    if (sh === 'star') { g.beginPath(); for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? s * 0.45 : s; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); }
+    else if (sh === 'heart') { var h = s * 1.1; g.rotate(-rot); g.beginPath(); g.moveTo(0, h * 0.35); g.bezierCurveTo(-h, -h * 0.3, -h * 0.4, -h, 0, -h * 0.35); g.bezierCurveTo(h * 0.4, -h, h, -h * 0.3, 0, h * 0.35); g.fill(); }
+    else if (sh === 'bubble') { g.lineWidth = Math.max(1.2, s * 0.18); g.beginPath(); g.arc(0, 0, s * 0.8, 0, Math.PI * 2); g.stroke(); g.globalAlpha *= 0.6; g.fillRect(-s * 0.35, -s * 0.45, Math.max(1.5, s * 0.22), Math.max(1.5, s * 0.22)); }
+    g.restore();
+  }
   function loopFx(now) {
     var dt = lastFx ? Math.min(0.05, (now - lastFx) / 1000) : 0.016; lastFx = now;
     var g = fxCtx; g.clearRect(0, 0, window.innerWidth, window.innerHeight);
     for (var i = parts.length - 1; i >= 0; i--) {
       var p = parts[i];
       p.life -= dt; if (p.life <= 0) { parts.splice(i, 1); continue; }
-      p.vy += 160 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+      p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
       var k = p.life / p.max;
-      g.globalAlpha = Math.min(1, k * 1.4); g.fillStyle = p.c;
-            star4(g, p.x, p.y, p.s * (0.4 + 0.6 * k));
+      g.globalAlpha = Math.min(1, k * 1.4); g.fillStyle = p.c; g.strokeStyle = p.c;
+      drawShape(g, p.sh, p.x, p.y, p.s * (0.4 + 0.6 * k), p.rot);
     }
     g.globalAlpha = 1; g.shadowBlur = 0;
     if (parts.length) rafFx = requestAnimationFrame(loopFx); else { rafFx = 0; g.clearRect(0, 0, window.innerWidth, window.innerHeight); }
@@ -361,6 +372,61 @@
     }
   }
 
+  /* ---------- mouse extras: custom cursor, click bursts, magnetic buttons ---------- */
+  var cur = null, ring = null, dot = null, curX = -100, curY = -100, ringX = -100, ringY = -100, rafCur = 0, curOn = false;
+  var INTERACTIVE = 'a, button, [role="button"], label, select, summary, input[type="range"], input[type="checkbox"], .card, .g-item, .st-card';
+  function ensureCursor() {
+    if (cur) return;
+    cur = document.createElement('div'); cur.id = 'sul-cursor'; cur.setAttribute('aria-hidden', 'true');
+    cur.innerHTML = '<i class="cur-ring"></i><i class="cur-dot"></i>';
+    document.body.appendChild(cur); ring = cur.firstChild; dot = cur.lastChild;
+  }
+  function loopCur() {
+    rafCur = 0; if (!curOn) return;
+    ringX += (curX - ringX) * 0.22; ringY += (curY - ringY) * 0.22;
+    dot.style.transform = 'translate(' + curX + 'px,' + curY + 'px)';
+    ring.style.transform = 'translate(' + ringX + 'px,' + ringY + 'px)';
+    if (Math.abs(curX - ringX) + Math.abs(curY - ringY) > 0.3) rafCur = requestAnimationFrame(loopCur);
+  }
+  function setCursor() {
+    var want = cfgAnim.customCursor === true && !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    curOn = want;
+    document.body.classList.toggle('cur-on', want);
+    if (!want) { if (cur) cur.style.display = 'none'; return; }
+    ensureCursor(); cur.style.display = '';
+    cur.className = 'cs-' + (cfgAnim.cursorStyle || 'ring');
+    cur.style.setProperty('--cur', cfgAnim.cursorColor && /^#[0-9a-f]{3,8}$/i.test(cfgAnim.cursorColor) ? cfgAnim.cursorColor : (theme.primary || '#ff2bc2'));
+    cur.style.setProperty('--cur-size', Math.max(8, Math.min(60, +cfgAnim.cursorSize || 34)) + 'px');
+  }
+  var magEl = null;
+  function magnet(e) {
+    if (cfgAnim.magnetic !== true || !motionOn || e.pointerType === 'touch') { if (magEl) { magEl.style.translate = ''; magEl = null; } return; }
+    var t = e.target && e.target.closest ? e.target.closest('.btn, .icon-btn, .btn-img, .hd-cta') : null;
+    if (magEl && magEl !== t) { magEl.style.translate = ''; magEl = null; }
+    if (!t) return;
+    var r = t.getBoundingClientRect(), k = Math.max(0.05, Math.min(0.6, +cfgAnim.magnetStrength || 0.3));
+    var dx = (e.clientX - (r.left + r.width / 2)) * k, dy = (e.clientY - (r.top + r.height / 2)) * k;
+    t.style.translate = dx.toFixed(1) + 'px ' + dy.toFixed(1) + 'px'; magEl = t;
+  }
+  function onPointer(e) {
+    if (e.pointerType === 'touch') return;
+    magnet(e);
+    if (!curOn) return;
+    curX = e.clientX; curY = e.clientY;
+    var t = e.target && e.target.closest ? e.target.closest(INTERACTIVE) : null;
+    cur.classList.toggle('is-link', !!t);
+    var typing = e.target && e.target.closest && e.target.closest('input[type="text"], input[type="search"], input[type="email"], input[type="password"], input:not([type]), textarea, [contenteditable="true"], iframe');
+    cur.classList.toggle('is-text', !!typing);
+    cur.classList.remove('is-out');
+    if (!rafCur) rafCur = requestAnimationFrame(loopCur);
+  }
+  function onDown(e) {
+    if (curOn) cur.classList.add('is-down');
+    if (e.pointerType === 'touch' || e.button !== 0) return;
+    if (cfgAnim.clickBurst !== false && motionOn) burst(e.clientX, e.clientY, Math.max(4, Math.min(40, +cfgAnim.clickBurstAmount || 14)));
+  }
+  function onUp() { if (curOn) cur.classList.remove('is-down'); }
+
   /* ---------- public ---------- */
   var inited = false, resizeTimer = 0;
   function init() {
@@ -370,6 +436,11 @@
     try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduced = false; }
     sizeFx();
     window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointermove', onPointer, { passive: true });
+    window.addEventListener('pointerdown', onDown, { passive: true });
+    window.addEventListener('pointerup', onUp, { passive: true });
+    document.addEventListener('pointerleave', function () { if (cur) cur.classList.add('is-out'); if (magEl) { magEl.style.translate = ''; magEl = null; } });
+    document.documentElement.addEventListener('mouseleave', function () { if (cur) cur.classList.add('is-out'); });
     window.addEventListener('resize', function () {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () { sizeFx(); if (bgCanvas.style.display !== 'none') resizeBg(); }, 150);
@@ -381,6 +452,7 @@
     var key = JSON.stringify([bg, anim, th && th.accent, th && th.primary, th && th.secondary, th && th.highlight]);
     cfgBg = bg || {}; cfgAnim = anim || {}; theme = th || {};
     motionOn = cfgAnim.enabled !== false && !reduced;
+    setCursor();
     if (key === lastKey) return; // nothing changed -> keep the running scene
     lastKey = key;
     startBg();

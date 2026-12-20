@@ -866,3 +866,26 @@ body.pop-lock { overflow: hidden; }
 .rz-job .rz-pw[hidden] { display: none; }
 .rz-job .rz-pw input { flex: 1; max-width: 280px; padding: 8px 10px; border: 0; box-shadow: var(--frame); font: inherit; }
 .tc-note { font-size: 12px; line-height: 1.5; color: var(--muted); margin: 14px 0 0; }
+
+/* =========================================================
+   mouse cursor (Animations → Mouse effects)
+   ========================================================= */
+#sul-cursor { position: fixed; left: 0; top: 0; z-index: 2147483000; pointer-events: none; }
+#sul-cursor i { position: fixed; left: 0; top: 0; display: block; pointer-events: none; will-change: transform; }
+#sul-cursor .cur-dot { width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--cur); transition: width .15s, height .15s, margin .15s, opacity .2s; }
+#sul-cursor .cur-ring { width: var(--cur-size); height: var(--cur-size); margin: calc(var(--cur-size) / -2) 0 0 calc(var(--cur-size) / -2); border-radius: 50%; border: 2px solid var(--cur); opacity: .55; transition: width .2s, height .2s, margin .2s, opacity .2s, background .2s, border-radius .2s; }
+#sul-cursor.is-link .cur-ring { width: calc(var(--cur-size) * 1.75); height: calc(var(--cur-size) * 1.75); margin: calc(var(--cur-size) * -.875) 0 0 calc(var(--cur-size) * -.875); opacity: .9; background: color-mix(in srgb, var(--cur) 14%, transparent); }
+#sul-cursor.is-link .cur-dot { opacity: 0; }
+#sul-cursor.is-down .cur-ring { width: calc(var(--cur-size) * .7); height: calc(var(--cur-size) * .7); margin: calc(var(--cur-size) * -.35) 0 0 calc(var(--cur-size) * -.35); }
+#sul-cursor.is-text i, #sul-cursor.is-out i { opacity: 0 !important; }
+#sul-cursor.cs-dot .cur-ring { display: none; }
+#sul-cursor.cs-dot .cur-dot { width: 14px; height: 14px; margin: -7px 0 0 -7px; }
+#sul-cursor.cs-dot.is-link .cur-dot { opacity: 1; width: 30px; height: 30px; margin: -15px 0 0 -15px; background: color-mix(in srgb, var(--cur) 45%, transparent); }
+#sul-cursor.cs-pixel .cur-ring { border-radius: 0; border-width: 3px; }
+#sul-cursor.cs-pixel .cur-dot { border-radius: 0; width: 6px; height: 6px; margin: -3px 0 0 -3px; }
+#sul-cursor.cs-pixel.is-link .cur-ring { transform-origin: center; border-style: dashed; }
+#sul-cursor.cs-blob .cur-ring { border: 0; background: var(--cur); opacity: .25; filter: blur(6px); }
+#sul-cursor.cs-blob .cur-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; }
+body.cur-on, body.cur-on a, body.cur-on button, body.cur-on [role="button"], body.cur-on label, body.cur-on select, body.cur-on summary, body.cur-on .card, body.cur-on .g-item { cursor: none; }
+body.cur-on input[type="text"], body.cur-on input[type="search"], body.cur-on input[type="email"], body.cur-on input[type="password"], body.cur-on textarea { cursor: text; }
+.btn, .icon-btn, .btn-img, .hd-cta { transition: translate .18s ease-out, transform .08s steps(1), filter .15s; }

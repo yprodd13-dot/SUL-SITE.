@@ -113,6 +113,13 @@ GitHub repo → **Actions** → **Install AI files** → **Run workflow**. It ta
 - **Optional logins** through a free Supabase account let people save projects online. The setup steps and SQL code are in the admin's 🎬 Short Editor tab.
 - **Export:** videos export at 720p or 1080p, 30 or 60 fps, as MP4 where the browser supports it and WebM otherwise. You can also save a single frame as a PNG.
 
+## What's new in v6: Clean look
+- New **Clean** layout look (Size, Colors & Fonts → Layout look): light background, flat colours (no gradients), soft rounded cards, capsule buttons and round icon buttons, a lighter frosted menu bar, small pixel touches. Arcade and Classic are still there.
+- New home hero **Stage** (Pages & Layout → Home → hero → Layout): giant title with your kit covers fanned out; they tilt with the mouse and lift on hover. Choose kits or gallery, how many covers, and the spinning logo sticker.
+- **One font for everything** (Size, Colors & Fonts): pick a font and press one button to use it on all text on the site.
+- **Mouse effects** (Animations), each with its own switch: trail (sparkles, stars, hearts, bubbles, pixels or a mix), custom cursor (dot + ring, big dot, soft glow, pixel square; size and colour), click bursts, magnetic buttons.
+- The admin switches the site to the new look the first time you open it — check the preview, then press **Publish**.
+
 ## What's new in v5.4: RAR → ZIP tool
 - New tool in 🛠 Tools: drop .rar files, get .zip files. Works with RAR 4 / RAR 5, solid and password-protected archives (it asks for the password). Choose smaller (compressed) or fastest zips, skip junk files, or wrap everything in a folder. Split RARs (.part1.rar…) aren't supported.
 - It uses unrar (the official RAR code) compiled for browsers, stored on your own site. The RAR reader installs itself through the **Install RAR reader** workflow (it runs automatically when that file is uploaded; you can also run it from GitHub → Actions). The admin 🛠 Tools tab shows when it's installed.

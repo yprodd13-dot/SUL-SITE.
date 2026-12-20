@@ -13,7 +13,7 @@
     intro: { enabled: true, logo: 'assets/img/logo.png', logoSize: 520, title: '', subtitle: '', buttonText: '✦ ENTER', logoAnimation: 'float', exitAnimation: 'zoom', oncePerSession: false, autoEnterSeconds: 0, showSparkleBurst: true },
     theme: { primary: '#ff2bc2', secondary: '#8a3cff', accent: '#38c8ff', highlight: '#fff27a', text: '#1c0b33', muted: '#7a5a9a', surface: '#ffffff', surfaceOpacity: 0.62, headingFont: 'Fraunces', bodyFont: 'Fraunces', uiFont: 'Space Grotesk', look: 'arcade', headingWeight: 900, headingItalic: false, uppercaseHeadings: true, radius: 22, buttonStyle: 'chunky', cardStyle: 'glass', contentWidth: 1180 },
     background: { type: 'pixel-sky', skyTop: '#fbe3f6', skyMid: '#e9ecff', skyBottom: '#ffe9f7', pixelSize: 4, clouds: true, rainbow: true, sprouts: true, bubbles: true, sparkles: true, rays: true, image: '', imageFit: 'cover', overlayColor: '#ffffff', overlayOpacity: 0 },
-    animations: { enabled: true, speed: 1, entrance: 'fade-up', stagger: 90, pageTransition: 'fade', cardHover: 'tilt', buttonHover: 'bounce', logoFloat: true, logoGlow: true, cursorTrail: true, cursorTrailColor: 'rainbow', cloudSpeed: 1, sparkleAmount: 1, marqueeSpeed: 1 },
+    animations: { enabled: true, speed: 1, entrance: 'fade-up', stagger: 90, pageTransition: 'fade', cardHover: 'tilt', buttonHover: 'bounce', logoFloat: true, logoGlow: true, cursorTrail: true, cursorTrailColor: 'rainbow', cursorTrailShape: 'sparkle', customCursor: false, cursorStyle: 'ring', cursorSize: 34, cursorColor: '', clickBurst: true, clickBurstAmount: 14, magnetic: false, magnetStrength: 0.3, cloudSpeed: 1, sparkleAmount: 1, marqueeSpeed: 1 },
     header: { layout: 'pill', sticky: true, showSocials: true, ctaText: '', ctaLink: '', style: 'glass' },
     announcement: { enabled: false, text: '', linkText: '', link: '', countdownTo: '' },
     socials: [],
@@ -277,7 +277,9 @@
     [t.headingFont, t.bodyFont, t.uiFont].forEach(loadFont);
 
     b.setAttribute('data-look', t.look || 'arcade');
-    b.setAttribute('data-btn', t.buttonStyle || 'pixel');
+    var bs = t.buttonStyle || 'pixel';
+    if (t.look !== 'clean') bs = bs === 'capsule' ? 'pill' : bs === 'square' ? 'pixel' : bs; // capsule / square are Clean-look names
+    b.setAttribute('data-btn', bs);
     b.setAttribute('data-card', t.cardStyle || 'pixel');
     b.setAttribute('data-btnhover', a.buttonHover || 'bounce');
     b.setAttribute('data-cardhover', a.cardHover || 'lift');
@@ -457,7 +459,34 @@
   }
 
   var R = {};
+  /* hero "stage": giant title with your kit covers fanned out in front of it */
+  function heroStage(s) {
+    var a = cfg.animations, logo = asset(s.logo), n = clamp(num(s.deckCount, 5), 1, 7), items = [];
+    if (s.deckSource !== 'gallery') (cfg.kits || []).forEach(function (k) { if (k && k.visible !== false && k.image && items.length < n) items.push({ img: asset(k.image), title: k.title || '', link: k.link ? normLink(k.link) : '#/kits', price: k.price || '' }); });
+    if (items.length < n) (cfg.gallery || []).forEach(function (g) {
+      if (!g || g.visible === false || items.length >= n) return;
+      var t = asset(g.thumb) || (mediaKind(g.src) === 'image' ? asset(g.src) : '');
+      if (t) items.push({ img: t, title: g.title || '', link: '' });
+    });
+    if (!items.length && logo) items.push({ img: logo, title: '', link: '' });
+    var mid = (items.length - 1) / 2;
+    var deck = items.map(function (it, i) {
+      var o = i - mid, tag = it.link ? 'a' : 'div', attrs = it.link ? ' ' + linkAttrs(it.link) : '';
+      return '<' + tag + ' class="st-card" style="--o:' + o + ';--i:' + i + '"' + attrs + '>' +
+        '<img src="' + esc(it.img) + '" alt="' + esc(it.title) + '" loading="eager">' +
+        (it.title ? '<span class="st-cap">' + esc(it.title) + (it.price ? ' <b>' + esc(it.price) + '</b>' : '') + '</span>' : '') + '</' + tag + '>';
+    }).join('');
+    var sticker = s.showSticker !== false && logo ? '<div class="st-sticker' + (a.logoFloat !== false ? ' spin' : '') + '"><img src="' + esc(logo) + '" alt="' + esc(cfg.brand.name) + ' logo"></div>' : '';
+    var small = s.smallText ? (normLink(s.smallLink) ? '<a class="hero-small" ' + linkAttrs(s.smallLink) + '>' + esc(s.smallText) + '</a>' : '<span class="hero-small">' + esc(s.smallText) + '</span>') : '';
+    return '<div class="hero hero-stage' + (s.fullHeight ? ' fullh' : '') + '" data-stage>' +
+      (s.status ? '<div class="st-eyebrow reveal"><i></i>' + esc(s.status) + '</div>' : '') +
+      (s.title ? '<h1 class="st-word reveal">' + headline(s.title) + '<span class="st-spark" aria-hidden="true">✦</span></h1>' : '') +
+      '<div class="st-deck reveal" style="--n:' + items.length + '">' + deck + sticker + '</div>' +
+      '<div class="st-copy reveal">' + (s.text ? '<p class="hero-text">' + rich(s.text) + '</p>' : '') + buttonsHtml(s.buttons) + small + '</div>' +
+      '</div>';
+  }
   R.hero = function (s) {
+    if (s.layout === 'stage') return heroStage(s);
     var a = cfg.animations, logo = asset(s.logo);
     var side = s.rightSide || 'art';
     var layout = s.layout || 'split';
@@ -775,11 +804,7 @@
       if (mp) { var m = mp.parentElement.previousElementSibling; var paused = m.classList.toggle('paused'); mp.textContent = paused ? '▶ Play' : '❚❚ Pause'; return; }
       var gi = e.target.closest('.g-item');
       if (gi) { openLightbox(gi.getAttribute('data-sec'), num(gi.getAttribute('data-idx'), 0)); return; }
-      var btn = e.target.closest('.btn');
-      if (btn && window.SulFX && cfg.animations.enabled !== false) {
-        var r = btn.getBoundingClientRect();
-        window.SulFX.burst(r.left + r.width / 2, r.top + r.height / 2, 14);
-      }
+      // click sparkle bursts are handled for the whole page in fx.js (Animations → Mouse effects)
     };
     root.onsubmit = function (e) {
       var f = e.target.closest('[data-hero-search]');
@@ -799,6 +824,14 @@
     };
     // 3D tilt
     root.onpointermove = function (e) {
+      // hero stage: the cover deck leans toward the mouse
+      var st = e.pointerType !== 'touch' && cfg.animations.enabled !== false ? e.target.closest('[data-stage]') : null;
+      if (st) {
+        var sr = st.getBoundingClientRect();
+        st.style.setProperty('--mx', (((e.clientX - sr.left) / sr.width) * 2 - 1).toFixed(3));
+        st.style.setProperty('--my', (((e.clientY - sr.top) / sr.height) * 2 - 1).toFixed(3));
+        st.classList.add('is-hot');
+      } else { var hot = root.querySelector('[data-stage].is-hot'); if (hot) { hot.classList.remove('is-hot'); hot.style.setProperty('--mx', '0'); hot.style.setProperty('--my', '0'); } }
       if (cfg.animations.cardHover !== 'tilt' || cfg.animations.enabled === false || e.pointerType === 'touch') return;
       var c = e.target.closest('[data-tilt]'); if (!c) return;
       var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;

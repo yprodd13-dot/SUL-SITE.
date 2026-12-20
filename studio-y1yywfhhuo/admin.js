@@ -791,8 +791,9 @@
         row(fText(s, 'smallText', 'Small line (e.g. your @)'), fLink(s, 'smallLink', 'Small line link', { help: ' ' }))));
       F.push(buttonsEditor(s, 'buttons', 'Buttons'));
       F.push(group('Right side', null,
-        row(fSelect(s, 'layout', 'Layout', [['split-reverse', 'Picture left, text right'], ['split', 'Text left, picture right'], ['centered', 'Centered (no picture)']]),
-          fSelect(s, 'rightSide', 'Picture', [['art', 'Logo in a pixel window'], ['mosaic', 'Scrolling wall of your work'], ['logo', 'Just the floating logo'], ['none', 'Nothing']])),
+        row(fSelect(s, 'layout', 'Layout', [['stage', 'Stage — giant title + your kit covers fanned out ✦ new'], ['split-reverse', 'Picture left, text right'], ['split', 'Text left, picture right'], ['centered', 'Centered (no picture)']], { after: function () { renderTab(); } }),
+          s.layout === 'stage' ? fSelect(s, 'deckSource', 'Covers in the fan', [['kits', 'My kits (then gallery)'], ['gallery', 'My gallery / art']], { def: 'kits' }) : fSelect(s, 'rightSide', 'Picture', [['art', 'Logo in a pixel window'], ['mosaic', 'Scrolling wall of your work'], ['logo', 'Just the floating logo'], ['none', 'Nothing']])),
+        s.layout === 'stage' ? row(fRange(s, 'deckCount', 'How many covers', { min: 1, max: 7, def: 5 }), fToggle(s, 'showSticker', 'Spinning logo sticker on the covers', { defOn: true })) : null,
         fRange(s, 'artSize', 'Picture width', { min: 25, max: 75, def: 50, suffix: '%', help: 'How much of the row the picture takes (on computers).' }),
         fImage(s, 'logo', 'Logo / picture'),
         row(fText(s, 'windowTitle', 'Window title', { ph: 'sul0557.exe' }), fText(s, 'windowFooter', 'Window footer text', { ph: 'LV.99 PRODUCER' })),
@@ -1257,7 +1258,7 @@
       fRange(t, 'scale', 'On computers', { min: 50, max: 150, step: 5, def: 100, suffix: '%' }), sizeBtns('scale'),
       fRange(t, 'scaleMobile', 'On phones', { min: 50, max: 150, step: 5, def: 100, suffix: '%' }), sizeBtns('scaleMobile'),
       el('div', { class: 'note', html: 'To resize just one part, open it in <b>Pages & Layout</b> and use <b>Size of this section</b>. Logo size in the menu is in <b>Logo & Site Info</b>.' })));
-    add(E, group('Layout look', 'same colours, different style', fSelect(t, 'look', 'Style', [['arcade', 'Arcade (new: numbered sections, holo bars, tilted window)'], ['classic', 'Classic (the look before)']], { def: 'arcade' })));
+    add(E, group('Layout look', 'same colours, different style', fSelect(t, 'look', 'Style', [['clean', 'Clean (light, rounded cards, capsule buttons) ✦ new'], ['arcade', 'Arcade (numbered sections, holo bars, tilted window)'], ['classic', 'Classic (the pixel look before)']], { def: 'clean' })));
     add(E, group('Quick themes', 'one click, then fine-tune below', el('div', { class: 'preset-grid' }, PRESETS.map(function (p) {
       return el('button', { class: 'preset', type: 'button', onclick: function () { Object.assign(S.cfg.theme, p.theme); Object.assign(S.cfg.background, p.bg); changed(); renderTab(); toast('Applied ' + p.name); } },
         el('div', { class: 'sw4' }, [p.bg.skyTop, p.theme.primary, p.theme.secondary, p.theme.accent].map(function (c) { return el('span', { style: 'background:' + c }); })), el('b', { text: p.name }));
@@ -1265,10 +1266,18 @@
     add(E, group('Colors', null, row(fColor(t, 'primary', 'Main (pink)'), fColor(t, 'secondary', 'Second (purple)'), fColor(t, 'accent', 'Accent (blue)')),
       row(fColor(t, 'highlight', 'Sparkle ✦ colour'), fColor(t, 'text', 'Text'), fColor(t, 'muted', 'Soft text')),
       row(fColor(t, 'surface', 'Cards / boxes'), fRange(t, 'surfaceOpacity', 'Card see-through', { min: 0, max: 1, step: 0.01, def: 0.62, fmt: function (v) { return Math.round((1 - v) * 100) + '%'; } }))));
-    add(E, group('Fonts', 'pixel fonts are at the top of each list', row(fSelect(t, 'headingFont', 'Titles & menu', FONTS), fSelect(t, 'bodyFont', 'Normal text', FONTS), fSelect(t, 'uiFont', 'Small labels', FONTS)),
+    var allFont = { f: t.headingFont || 'Clash Display' };
+    var fontNote = el('div', { class: 'note', html: 'Now: titles <b>' + escHtml(t.headingFont || '') + '</b> · text <b>' + escHtml(t.bodyFont || '') + '</b> · small labels <b>' + escHtml(t.uiFont || '') + '</b>' });
+    add(E, group('One font for everything', 'pick a font, then one button changes every bit of text on the site',
+      fSelect(allFont, 'f', 'Font', FONTS),
+      el('div', { class: 'add-row' },
+        el('button', { class: 'ab primary', type: 'button', text: '✓ Use it on ALL text', onclick: function () { t.headingFont = t.bodyFont = t.uiFont = allFont.f; changed(); renderTab(); toast('Every text on the site now uses ' + allFont.f + ' ✦', 'ok'); } }),
+        el('button', { class: 'ab', type: 'button', text: 'Use it on all text, keep pixel labels', onclick: function () { t.headingFont = t.bodyFont = allFont.f; changed(); renderTab(); toast('Titles and text now use ' + allFont.f + ' (small labels stay ' + (t.uiFont || '') + ')', 'ok'); } })),
+      fontNote));
+    add(E, group('Fonts', 'or pick one for each kind of text — pixel fonts are at the top of each list', row(fSelect(t, 'headingFont', 'Titles & menu', FONTS), fSelect(t, 'bodyFont', 'Normal text', FONTS), fSelect(t, 'uiFont', 'Small labels', FONTS)),
       row(fSelect(t, 'headingWeight', 'Title thickness', [[400, 'Regular'], [700, 'Bold'], [900, 'Extra bold']], { num: true, def: 700 }),
         el('div', null, fToggle(t, 'uppercaseHeadings', 'ALL CAPS titles', { defOn: true }), fToggle(t, 'headingItalic', 'Italic titles')))));
-    add(E, group('Shapes', null, row(fSelect(t, 'buttonStyle', 'Buttons', [['pixel', 'Pixel (3D press)'], ['pill', 'Smooth pill'], ['outline', 'Outline']], { def: 'pixel' }),
+    add(E, group('Shapes', null, row(fSelect(t, 'buttonStyle', 'Buttons', [['capsule', 'Capsule (round ends)'], ['outline', 'Outline capsule'], ['square', 'Rounded square (Clean look)'], ['pill', 'Smooth pill (Arcade/Classic looks)'], ['pixel', 'Pixel 3D (Arcade/Classic looks)']], { def: 'capsule' }),
       fSelect(t, 'cardStyle', 'Boxes & cards', [['pixel', 'Pixel frames'], ['soft', 'Smooth rounded']], { def: 'pixel' })),
       row(fRange(t, 'pixelBorder', 'Pixel border thickness', { min: 1, max: 6, def: 3, suffix: 'px' }), fRange(t, 'contentWidth', 'Page width', { min: 800, max: 1600, step: 10, def: 1180, suffix: 'px' }))));
   };
@@ -1276,8 +1285,9 @@
   VIEWS.background = function (E) {
     var b = S.cfg.background;
     add(E, head('Background', 'The animated pixel sky is drawn live in the browser — no big image to load.'));
-    add(E, group('Type', null, fSelect(b, 'type', 'Background', [['pixel-sky', 'Animated pixel sky (clouds, rainbow…)'], ['grid', 'Pixel grid paper'], ['gradient', 'Simple gradient'], ['plain', 'Plain colour (top colour)'], ['image', 'Your own image']], { after: function () { renderTab(); } })));
-    add(E, group('Sky colours', null, row(fColor(b, 'skyTop', 'Top'), fColor(b, 'skyMid', 'Middle'), fColor(b, 'skyBottom', 'Bottom'))));
+    add(E, group('Type', null, fSelect(b, 'type', 'Background', [['plain', 'Plain colour'], ['pixel-sky', 'Animated pixel sky (clouds, rainbow…)'], ['grid', 'Pixel grid paper'], ['image', 'Your own image']], { after: function () { renderTab(); } })));
+    if (b.type === 'plain' || b.type === 'grid' || b.type === 'image') add(E, group('Background colour', null, fColor(b, 'skyTop', 'Colour')));
+    else add(E, group('Sky colours', null, row(fColor(b, 'skyTop', 'Top'), fColor(b, 'skyMid', 'Middle'), fColor(b, 'skyBottom', 'Bottom'))));
     if (b.type === 'pixel-sky') add(E, group('Pixel sky', null,
       fRange(b, 'pixelSize', 'Pixel size', { min: 2, max: 8, def: 4, suffix: 'px', help: 'Bigger = chunkier retro pixels.' }),
       row(el('div', null, fToggle(b, 'clouds', 'Clouds', { defOn: true }), fToggle(b, 'rainbow', 'Rainbow', { defOn: true }), fToggle(b, 'sprouts', 'Little sprouts', { defOn: true })),
@@ -1300,8 +1310,21 @@
     add(E, group('Hover effects', null, row(fSelect(a, 'cardHover', 'Cards', [['lift', 'Pop up (pixel)'], ['grow', 'Grow'], ['glow', 'Glow'], ['none', 'None']]),
       fSelect(a, 'buttonHover', 'Buttons', [['bounce', 'Bounce'], ['wiggle', 'Wiggle'], ['glow', 'Glow'], ['grow', 'Grow'], ['shine', 'Shine sweep'], ['none', 'None']]))));
     add(E, group('Logo', null, fToggle(a, 'logoFloat', 'Floating logo', { defOn: true }), fToggle(a, 'logoGlow', 'Glow around logo', { defOn: true })));
-    add(E, group('Sparkles & sky', null, fToggle(a, 'cursorTrail', 'Sparkle trail following the mouse', { defOn: true }),
-      fSelect(a, 'cursorTrailColor', 'Trail colour', [['rainbow', 'Rainbow'], ['theme', 'My theme colours'], ['#ffffff', 'White'], ['#ff2bc2', 'Pink'], ['#38c8ff', 'Blue'], ['#fff27a', 'Gold']]),
+    add(E, group('🖱 Mouse effects', 'each one has its own switch (only on computers — phones don’t have a mouse)',
+      el('div', { class: 'note', html: '<b>1 · Trail</b> — little shapes that follow the mouse' }),
+      fToggle(a, 'cursorTrail', 'Trail following the mouse', { defOn: true }),
+      row(fSelect(a, 'cursorTrailShape', 'Trail shape', [['sparkle', 'Pixel sparkles ✦'], ['star', 'Stars ★'], ['heart', 'Hearts ♥'], ['bubble', 'Bubbles ○'], ['pixel', 'Pixels ■'], ['mix', 'A mix of all']], { def: 'sparkle' }),
+        fSelect(a, 'cursorTrailColor', 'Trail colour', [['rainbow', 'Rainbow'], ['theme', 'My theme colours'], ['#ffffff', 'White'], ['#ff2bc2', 'Pink'], ['#38c8ff', 'Blue'], ['#fff27a', 'Gold']])),
+      el('div', { class: 'note', html: '<b>2 · Custom cursor</b> — replaces the normal arrow; grows over buttons and links' }),
+      fToggle(a, 'customCursor', 'Custom cursor'),
+      row(fSelect(a, 'cursorStyle', 'Cursor style', [['ring', 'Dot + ring'], ['dot', 'Big dot'], ['blob', 'Soft glow'], ['pixel', 'Pixel square']], { def: 'ring' }),
+        fRange(a, 'cursorSize', 'Cursor size', { min: 14, max: 60, def: 34, suffix: 'px' })),
+      fColor(a, 'cursorColor', 'Cursor colour (empty = your main colour)', { def: '' }),
+      el('div', { class: 'note', html: '<b>3 · Click bursts</b> — a little sparkle pop wherever you click' }),
+      row(fToggle(a, 'clickBurst', 'Click bursts', { defOn: true }), fRange(a, 'clickBurstAmount', 'How many sparkles', { min: 4, max: 40, def: 14 })),
+      el('div', { class: 'note', html: '<b>4 · Magnetic buttons</b> — buttons lean toward the mouse' }),
+      row(fToggle(a, 'magnetic', 'Magnetic buttons'), fRange(a, 'magnetStrength', 'Pull strength', { min: 0.1, max: 0.6, step: 0.05, def: 0.3, fmt: function (v) { return Math.round(v * 100) + '%'; } }))));
+    add(E, group('Sparkles & sky', null,
       row(fRange(a, 'cloudSpeed', 'Cloud speed', { min: 0, max: 4, step: 0.1, def: 1, suffix: '×' }), fRange(a, 'sparkleAmount', 'Amount of sparkles', { min: 0, max: 3, step: 0.1, def: 1, suffix: '×' })),
       fRange(a, 'marqueeSpeed', 'Scrolling text speed', { min: 0.2, max: 4, step: 0.1, def: 1, suffix: '×' })));
   };
@@ -2014,7 +2037,18 @@
       c.editor.hiddenTemplates = ['midi-pink', 'neon-keys'];
       c.version = 5; changedAny = true;
     }
-    return v < 5 && changedAny;
+    if (v < 6) {
+      // v6: the new "clean" look — flat colours (no gradients), capsule buttons, light layout, new home hero
+      Object.assign(c.theme, { look: 'clean', buttonStyle: 'capsule', cardStyle: 'soft', radius: 22, headingFont: 'Clash Display', bodyFont: 'Satoshi', uiFont: 'Silkscreen', headingWeight: 700, uppercaseHeadings: false, headingItalic: false, surfaceOpacity: 0.94 });
+      Object.assign(c.background, { type: 'plain', skyTop: '#fff6fb', clouds: false, rainbow: false, sprouts: false, rays: false, bubbles: false, sparkles: true, overlayOpacity: 0 });
+      Object.assign(c.header, { style: 'glass', layout: 'pill' });
+      Object.assign(c.animations, { entrance: 'fade-up', cardHover: 'lift', buttonHover: 'grow' });
+      fill(c.animations, { cursorTrailShape: 'sparkle', customCursor: false, cursorStyle: 'ring', cursorSize: 34, cursorColor: '', clickBurst: true, clickBurstAmount: 14, magnetic: false, magnetStrength: 0.3 });
+      var home = (c.pages || [])[0];
+      if (home) (home.sections || []).forEach(function (sec) { if (sec.type === 'hero') { sec.layout = 'stage'; if (sec.deckCount == null) sec.deckCount = 5; if (sec.showSticker == null) sec.showSticker = true; if (sec.deckSource == null) sec.deckSource = 'kits'; } });
+      c.version = 6; changedAny = true;
+    }
+    return v < 6 && changedAny;
   }
   function boot() {
     if (!window.crypto || !crypto.subtle) {
@@ -2067,7 +2101,7 @@
       S.ready = true;
       renderSide(); renderTab(); updateStatus(); fillPageSelect();
       if (S.newLock) toast('Password set ✦ Press Publish to switch the lock on everywhere', 'ok', 6000);
-      else if (S.migrated) toast('New: SHORT EDITOR page added ✦ Press Publish to put it live', 'ok', 8000);
+      else if (S.migrated) toast('New look applied ✦ Check the preview, then press Publish to put it live', 'ok', 9000);
       else if (draft && json(S.cfg) !== S.published) toast('Restored your unpublished draft ✦', null, 3500);
       sendPreview(true);
     }).catch(function (e) {
