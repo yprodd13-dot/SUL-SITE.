@@ -12,7 +12,7 @@
     "headerLogoSize": 44
   },
   "intro": {
-    "enabled": true,
+    "enabled": false,
     "logo": "assets/img/logo.png",
     "logoSize": 520,
     "title": "",
@@ -87,7 +87,7 @@
     "cursorStyle": "ring",
     "cursorSize": 34,
     "cursorColor": "",
-    "clickBurst": true,
+    "clickBurst": false,
     "clickBurstAmount": 14,
     "magnetic": false,
     "magnetStrength": 0.3
