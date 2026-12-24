@@ -1,0 +1,180 @@
+@import url('https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700');
+@import url('https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900');
+@import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700');
+
+/* =========================================================
+   SUL0557 - Payhip STORE css (matches sul4ever.xyz)
+   Paste ALL of this into:
+   Store Builder / Change Store Style / Advanced / Store Pages Custom CSS
+   The @import lines must stay at the very top.
+   Do not use the "greater than" sign in here: Payhip can break it.
+   ========================================================= */
+:root {
+  --sul-pink: #ff3fc8;
+  --sul-purple: #8a3cff;
+  --sul-yellow: #ffe14d;
+  --sul-ink: #2a1240;
+  --sul-muted: #76659a;
+  --sul-bg: #fff6fb;
+  --sul-soft: #fff2fb;
+  --sul-soft-2: #f7f1ff;
+  --sul-line: rgba(42, 18, 64, .1);
+  --sul-line-2: rgba(42, 18, 64, .16);
+  --sul-head: 'Clash Display', Georgia, serif;
+  --sul-body: 'Satoshi', system-ui, sans-serif;
+  --sul-pixel: 'Silkscreen', system-ui, sans-serif;
+  --sul-ease: cubic-bezier(.2, .7, .2, 1);
+  --sul-frame: 0 0 0 1px var(--sul-line);
+  --sul-drop: 0 1px 2px rgba(42, 18, 64, .06), 0 12px 30px -18px rgba(42, 18, 64, .22);
+  --sul-drop-lg: 0 2px 4px rgba(42, 18, 64, .06), 0 24px 48px -22px rgba(42, 18, 64, .22);
+  /* SIZE: your site runs at 70% on computers and 100% on phones.
+     Raise .7 (to .85 or 1) if you want everything bigger. */
+  --s: .7;
+}
+@media (max-width: 700px) { :root { --s: 1; } }
+
+/* ---------- page + twinkling pixel sparkles ---------- */
+html { background: transparent !important; }
+body {
+  background: var(--sul-bg) !important;
+  color: var(--sul-ink) !important;
+  font-size: calc(16px * var(--s)) !important;
+  line-height: 1.55 !important;
+  letter-spacing: -.005em;
+  -webkit-font-smoothing: antialiased;
+}
+body::before, body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  animation: sul-twinkle 4s ease-in-out infinite;
+}
+body::before { background: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%271440%27%20height=%27900%27%3E%3Cpath%20fill=%27%23ffc7ec%27%20d=%27M172%20156h4v4h-4zM168%20160h4v4h-4zM172%20160h4v4h-4zM176%20160h4v4h-4zM172%20164h4v4h-4z%27/%3E%3Cpath%20fill=%27%23ffffff%27%20d=%27M724%2072h4v4h-4zM724%2076h4v4h-4zM716%2080h4v4h-4zM720%2080h4v4h-4zM724%2080h4v4h-4zM728%2080h4v4h-4zM732%2080h4v4h-4zM724%2084h4v4h-4zM724%2088h4v4h-4z%27/%3E%3Cpath%20fill=%27%23ffc7ec%27%20d=%27M912%20272h4v4h-4zM908%20276h4v4h-4zM912%20276h4v4h-4zM916%20276h4v4h-4zM912%20280h4v4h-4z%27/%3E%3Cpath%20fill=%27%23ffffff%27%20d=%27M204%20224h4v4h-4zM200%20228h4v4h-4zM204%20228h4v4h-4zM208%20228h4v4h-4zM204%20232h4v4h-4z%27/%3E%3Cpath%20fill=%27%23ffffff%27%20d=%27M1356%20532h4v4h-4zM1356%20536h4v4h-4zM1348%20540h4v4h-4zM1352%20540h4v4h-4zM1356%20540h4v4h-4zM1360%20540h4v4h-4zM1364%20540h4v4h-4zM1356%20544h4v4h-4zM1356%20548h4v4h-4z%27/%3E%3Cpath%20fill=%27%23ffffff%27%20d=%27M1084%20232h4v4h-4zM1080%20236h4v4h-4zM1084%20236h4v4h-4zM1088%20236h4v4h-4zM1084%20240h4v4h-4z%27/%3E%3Cpath%20fill=%27%23ffc7ec%27%20d=%27M428%20568h4v4h-4zM424%20572h4v4h-4zM428%20572h4v4h-4zM432%20572h4v4h-4zM428%20576h4v4h-4z%27/%3E%3Cpath%20fill=%27%23ffffff%27%20d=%27M624%20800h4v4h-4zM620%20804h4v4h-4zM624%20804h4v4h-4zM628%20804h4v4h-4zM624%20808h4v4h-4z%27/%3E%3C/svg%3E"); }
+body::after { background: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%271300%27%20height=%27840%27%3E%3Cpath%20fill=%27%23ffc7ec%27%20d=%27M1244%20144h4v4h-4zM1240%20148h4v4h-4zM1244%20148h4v4h-4zM1248%20148h4v4h-4zM1244%20152h4v4h-4z%27/%3E%3Cpath%20fill=%27%23ffffff%27%20d=%27M772%20164h4v4h-4zM768%20168h4v4h-4zM772%20168h4v4h-4zM776%20168h4v4h-4zM772%20172h4v4h-4z%27/%3E%3Cpath%20fill=%27%23ffc7ec%27%20d=%27M544%20372h4v4h-4zM540%20376h4v4h-4zM544%20376h4v4h-4zM548%20376h4v4h-4zM544%20380h4v4h-4z%27/%3E%3Cpath%20fill=%27%23ffc7ec%27%20d=%27M152%20700h4v4h-4zM152%20704h4v4h-4zM144%20708h4v4h-4zM148%20708h4v4h-4zM152%20708h4v4h-4zM156%20708h4v4h-4zM160%20708h4v4h-4zM152%20712h4v4h-4zM152%20716h4v4h-4z%27/%3E%3Cpath%20fill=%27%23ffffff%27%20d=%27M40%20612h4v4h-4zM36%20616h4v4h-4zM40%20616h4v4h-4zM44%20616h4v4h-4zM40%20620h4v4h-4z%27/%3E%3Cpath%20fill=%27%23ffffff%27%20d=%27M928%2092h4v4h-4zM924%2096h4v4h-4zM928%2096h4v4h-4zM932%2096h4v4h-4zM928%20100h4v4h-4z%27/%3E%3Cpath%20fill=%27%23ffc7ec%27%20d=%27M1024%20640h4v4h-4zM1020%20644h4v4h-4zM1024%20644h4v4h-4zM1028%20644h4v4h-4zM1024%20648h4v4h-4z%27/%3E%3Cpath%20fill=%27%23ffffff%27%20d=%27M348%2092h4v4h-4zM344%2096h4v4h-4zM348%2096h4v4h-4zM352%2096h4v4h-4zM348%20100h4v4h-4z%27/%3E%3C/svg%3E"); animation-delay: -2s; }
+@keyframes sul-twinkle { 0%, 100% { opacity: .9; } 50% { opacity: .25; } }
+.section-wrapper { background-color: transparent !important; }
+::selection { background: var(--sul-pink); color: #fff; }
+
+/* ---------- fonts ---------- */
+body, input, select, textarea, .custom-style-font-regular, div[class*='font-section-'] { font-family: var(--sul-body) !important; }
+h1, h2, h3, h4, body .custom-style-font-heading, body .font-section-product-name, body .font-section-product-name * {
+  font-family: var(--sul-head) !important; font-weight: 700 !important;
+  line-height: 1.02 !important; letter-spacing: -.025em !important; color: var(--sul-ink) !important;
+}
+h1 { font-size: calc(clamp(44px, 6.8vw, 92px) * var(--s)) !important; }
+h2, body .font-section-product-name, h1.font-section-product-name, .font-section-product-name h1 { font-size: calc(clamp(34px, 4.6vw, 60px) * var(--s)) !important; }
+h3 { font-size: calc(26px * var(--s)) !important; }
+h4 { font-size: calc(19px * var(--s)) !important; }
+.custom-style-color-text-regular { color: var(--sul-ink) !important; }
+/* wrap a word in italics in a heading and it turns pink, like KIT SHOP */
+h1 em, h2 em, h1 i, h2 i { color: var(--sul-pink) !important; font-style: normal !important; }
+.richtext a { color: var(--sul-pink) !important; font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+/* ---------- buttons: pink capsules ---------- */
+body .btn, body .button.btn-primary, body .payhip-buy-button, body .cart-checkout-button {
+  display: inline-flex !important; align-items: center; justify-content: center; gap: .55em;
+  height: auto !important; min-height: calc(50px * var(--s)) !important;
+  padding: calc(8px * var(--s)) calc(26px * var(--s)) !important;
+  border: 0 !important; border-radius: 999px !important;
+  background: var(--sul-pink) !important; color: #fff !important;
+  font: 700 calc(15px * var(--s))/1.2 var(--sul-body) !important;
+  letter-spacing: -.005em !important; text-transform: none !important; text-decoration: none !important; text-shadow: none !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .35) inset, 0 10px 24px -12px rgba(255, 63, 200, .85) !important;
+  transition: transform .25s var(--sul-ease), box-shadow .25s var(--sul-ease), filter .2s, background .2s !important;
+}
+body .btn *, body .payhip-buy-button *, body .cart-checkout-button * { color: inherit !important; font-family: inherit !important; }
+body .btn:hover, body .button.btn-primary:hover, body .payhip-buy-button:hover, body .cart-checkout-button:hover {
+  transform: translateY(-2px); filter: brightness(1.05);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .35) inset, 0 16px 30px -14px rgba(255, 63, 200, .9) !important;
+}
+body .btn:active, body .payhip-buy-button:active, body .cart-checkout-button:active { transform: scale(.97); box-shadow: none !important; }
+/* the main buy + checkout buttons are the large size */
+body .payhip-buy-button, body .cart-checkout-button { min-height: calc(60px * var(--s)) !important; font-size: calc(17px * var(--s)) !important; }
+/* second-choice buttons: white capsules */
+body .btn.btn-default, body .btn.btn-secondary {
+  background: #fff !important; color: var(--sul-ink) !important;
+  box-shadow: inset 0 0 0 1px var(--sul-line-2), 0 8px 20px -16px rgba(42, 18, 64, .22) !important;
+}
+body .btn.btn-default:hover, body .btn.btn-secondary:hover { box-shadow: inset 0 0 0 1px var(--sul-ink), 0 12px 24px -16px rgba(42, 18, 64, .22) !important; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--sul-pink) !important; outline-offset: 3px; }
+
+/* ---------- prices: pixel font with the pink star ---------- */
+body .price-wrapper, body .price-wrapper *, body [class*='collection-productPrice'] {
+  font-family: var(--sul-pixel) !important; font-weight: 400 !important; color: var(--sul-ink) !important; letter-spacing: 0 !important;
+}
+.price-wrapper { font-size: calc(14px * var(--s)) !important; }
+.section-wrapper[data-section-key="product"] .price-wrapper { font-size: calc(22px * var(--s)) !important; }
+.price-wrapper::before { content: "\2726\00a0"; color: var(--sul-pink); }
+body .price-wrapper del, body .price-wrapper s, body .price-wrapper strike { color: var(--sul-muted) !important; font-size: .8em; }
+
+/* ---------- form fields ---------- */
+input[type="text"], input[type="email"], input[type="search"], input[type="password"], input[type="number"], input[type="tel"], select, textarea {
+  height: auto !important; padding: calc(13px * var(--s)) calc(18px * var(--s)) !important;
+  border: 0 !important; border-radius: 999px !important; background-color: #fff !important; color: var(--sul-ink) !important;
+  font-size: calc(15px * var(--s)) !important; font-weight: 500 !important; box-shadow: var(--sul-frame), var(--sul-drop) !important;
+}
+textarea { border-radius: calc(22px * var(--s)) !important; }
+
+/* ---------- product page: the big white panel ---------- */
+.section-wrapper[data-section-key="product"] {
+  width: auto !important; max-width: min(calc(1180px * var(--s)), calc(100% - 32px)) !important;
+  margin: calc(clamp(34px, 5.5vw, 76px) * var(--s)) auto !important;
+  padding: calc(clamp(20px, 3vw, 36px) * var(--s)) !important;
+  background: rgba(255, 255, 255, .94) !important;
+  border-radius: calc(22px * var(--s)) !important; box-shadow: var(--sul-frame), var(--sul-drop) !important;
+}
+.section-wrapper[data-section-key="product"] .container { width: 100% !important; max-width: 100% !important; }
+
+/* ---------- product covers + blog posts ---------- */
+a[href*="/b/"] img, .section-wrapper[data-section-key="product"] img { border-radius: calc(14px * var(--s)); }
+a[href*="/b/"] img { transition: transform .6s var(--sul-ease); }
+.blog-post-content { font-size: calc(16px * var(--s)) !important; }
+
+/* ---------- cart ---------- */
+.cart-block { background: #fff !important; color: var(--sul-ink) !important; }
+
+/* =========================================================
+   BEST-GUESS PART
+   Payhip does not publish the names of these pieces. If a name
+   is different on your store the rule simply does nothing.
+   ========================================================= */
+
+/* same centred column width as your site */
+.section-wrapper .container { width: calc(100% - 32px) !important; max-width: calc(1180px * var(--s)) !important; padding-left: 0 !important; padding-right: 0 !important; }
+
+/* menu: floating frosted capsule */
+.section-wrapper[data-section-key="header"] .container, .section-wrapper[data-section-key="navigation"] .container {
+  width: auto !important; max-width: min(calc(1180px * var(--s)), calc(100% - 24px)) !important;
+  margin: calc(14px * var(--s)) auto !important; padding: calc(8px * var(--s)) calc(16px * var(--s)) !important;
+  border-radius: 999px !important; background: rgba(255, 255, 255, .78) !important;
+  -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px);
+  box-shadow: var(--sul-frame), 0 10px 30px -20px rgba(42, 18, 64, .22) !important;
+}
+:is([data-section-key="header"], [data-section-key="navigation"]) li a {
+  padding: calc(9px * var(--s)) calc(15px * var(--s)) !important; border-radius: 999px !important;
+  font: 600 calc(14.5px * var(--s)) var(--sul-body) !important; color: var(--sul-muted) !important;
+  text-decoration: none !important; transition: background .2s, color .2s;
+}
+:is([data-section-key="header"], [data-section-key="navigation"]) li a:hover { background: var(--sul-soft) !important; color: var(--sul-ink) !important; }
+:is([data-section-key="header"], [data-section-key="navigation"]) :is(li.active a, li a.active, li a[aria-current="page"]) { background: var(--sul-ink) !important; color: #fff !important; }
+
+:is([data-section-key="header"], [data-section-key="navigation"]) .btn { min-height: calc(42px * var(--s)) !important; padding: 0 calc(20px * var(--s)) !important; font-size: calc(14px * var(--s)) !important; }
+
+/* kit cards */
+:is([class*="product-card"], [class*="product-item"]):not([class*="items"]):not([class*="cards"]):not([class*="card-"]):not([class*="item-"]):has(.price-wrapper) {
+  padding: calc(10px * var(--s)) !important; overflow: hidden; background: #fff !important; border: 0 !important;
+  border-radius: calc(22px * var(--s)) !important; box-shadow: var(--sul-frame), var(--sul-drop) !important;
+  transition: transform .35s var(--sul-ease), box-shadow .35s var(--sul-ease) !important;
+}
+:is([class*="product-card"], [class*="product-item"]):not([class*="items"]):not([class*="cards"]):not([class*="card-"]):not([class*="item-"]):has(.price-wrapper):hover {
+  transform: translateY(-6px); box-shadow: var(--sul-frame), var(--sul-drop-lg) !important;
+}
+body [class*='collection-productName'], body [class*='collection-productTitle'] {
+  font: 700 calc(19px * var(--s))/1.05 var(--sul-head) !important; letter-spacing: -.02em !important; color: var(--sul-ink) !important;
+}
+
+/* footer: white with a thin line */
+footer, footer.section-wrapper, .section-wrapper[data-section-key="footer"] { background: #fff !important; border-top: 1px solid var(--sul-line) !important; color: var(--sul-muted) !important; }
+:is(footer, [data-section-key="footer"]) a { color: var(--sul-muted) !important; font-size: calc(14px * var(--s)); font-weight: 500; text-decoration: none !important; }
+:is(footer, [data-section-key="footer"]) a:hover { color: var(--sul-ink) !important; }
+:is(footer, [data-section-key="footer"]) :is(h2, h3, h4) { font: 400 calc(11px * var(--s)) var(--sul-pixel) !important; letter-spacing: .08em !important; text-transform: uppercase; }
+
+@media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none; } }
