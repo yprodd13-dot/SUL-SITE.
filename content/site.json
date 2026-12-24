@@ -495,17 +495,17 @@
   "kits": [
     {
       "id": "k-t08y41pa5",
-      "title": "ROSYRA Multikit (soon)",
-      "image": "uploads/logo-1-mwl4x3wp.png",
-      "price": "",
+      "title": "ROSYRA Multikit",
+      "image": "uploads/logo-1-my1wj77u.webp",
+      "price": "25",
       "oldPrice": "",
-      "badge": "COMING SOON",
+      "badge": "new",
       "tags": "DRUMS , FX , SERUM BANK , LOOPS",
       "description": "ROSYRA Multikit @SUL @VORTY.wav , over 300 custom and heavily processed sounds.",
       "buttonText": "GO TO",
       "link": "#/kits",
       "newTab": true,
-      "featured": false,
+      "featured": true,
       "soldOut": false,
       "visible": true
     },
