@@ -41,13 +41,13 @@ body .price-wrapper del, body .price-wrapper s { color: var(--muted) !important;
 input[type="text"], input[type="email"], input[type="search"], input[type="password"], input[type="number"], select, textarea { height: auto !important; padding: calc(13px * var(--s)) calc(18px * var(--s)) !important; border: 0 !important; border-radius: 999px !important; background-color: #fff !important; color: var(--ink) !important; font-size: calc(15px * var(--s)) !important; box-shadow: var(--drop) !important; }
 textarea { border-radius: calc(22px * var(--s)) !important; }
 
-.section-wrapper[data-section-key="product"] { width: auto !important; max-width: min(calc(1180px * var(--s)), calc(100% - 32px)) !important; margin: 150px auto 60px !important; padding: calc(clamp(20px, 3vw, 36px) * var(--s)) !important; background: rgba(255,255,255,.94) !important; border-radius: calc(22px * var(--s)) !important; box-shadow: var(--drop) !important; }
+html:root body .section-wrapper[data-section-key="product"] { width: auto !important; max-width: min(calc(1180px * var(--s)), calc(100% - 32px)) !important; margin: 150px auto 60px !important; padding: calc(clamp(20px, 3vw, 36px) * var(--s)) !important; background: rgba(255,255,255,.94) !important; border-radius: calc(22px * var(--s)) !important; box-shadow: var(--drop) !important; }
 html:root body [data-section-key="product"] div:not([class*="modal"], [class*="popup"]) { background: transparent !important; }
 .section-wrapper[data-section-key="product"] .container { width: 100% !important; max-width: 100% !important; }
 html:root body [data-section-key="product"] :not(.btn, .btn *, .payhip-buy-button, .payhip-buy-button *, svg, svg *) { color: var(--ink) !important; }
 [data-section-key="product"] :is(p, li, a, label) { font-family: var(--body) !important; }
 [data-section-key="product"] :is([class*="input-group-addon"], [class*="input-group-text"], [class*="currency"]) { background: transparent !important; border: 0 !important; font-weight: 700; }
-@media (max-width: 700px) { .section-wrapper[data-section-key="product"] { margin-top: 110px !important; } }
+@media (max-width: 700px) { html:root body .section-wrapper[data-section-key="product"] { margin-top: 130px !important; } }
 a[href*="/b/"] img, [data-section-key="product"] img { border-radius: calc(14px * var(--s)); }
 .cart-block { background: #fff !important; color: var(--ink) !important; }
 
